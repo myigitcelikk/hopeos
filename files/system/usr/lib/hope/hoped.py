@@ -28,6 +28,9 @@ STATE_PATH = os.path.join(STATE_DIR, "state.json")
 QUEUE_PATH = os.path.join(STATE_DIR, "pending_sessions.jsonl")
 RUN_DIR = os.environ.get("HOPE_RUN_DIR", "/run/hope")
 PROC = os.environ.get("HOPE_PROC", "/proc")
+# İmajda /usr/share, hope-kur.sh ile kurulunca /usr/local/share altında olur
+SOUND = next((p for p in ("/usr/share/sounds/hope/hope_notify.wav", "/usr/local/share/sounds/hope/hope_notify.wav")
+              if os.path.exists(p)), "")
 STATUS_PATH = os.path.join(RUN_DIR, "status.json")
 
 DEFAULTS = {
@@ -155,7 +158,7 @@ def notify(title, body, sticky=False):
             "runuser", "-u", user, "--", "notify-send",
             "--app-name=Hope", "--icon=hope",
             "-h", "string:desktop-entry:hope",
-            "-h", "string:sound-file:/usr/share/sounds/hope/hope_notify.wav",
+            "-h", f"string:sound-file:{SOUND}",
             "-u", "normal", "-t", "0" if sticky else "12000",
             title, body,
         ]

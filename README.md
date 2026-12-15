@@ -23,14 +23,24 @@ ve Steam/Proton Bazzite'ten gelir; Hope'a ait her şey bu repodadır. İmaj `Con
 - **Oyunu asla kapatmaz, küçültmez, odağı çalmaz.** Windows'taki gibi Hope'un oyun sırasında kapanmasına gerek yok: Linux'ta çekirdek seviyesi anti-cheat yok.
 - Durum `/run/hope/status.json`'da; biten oyun oturumları MYLife sunucusuna gönderilmek üzere kuyruğa yazılır.
 
-## Derleme ve kurulum
+## Kurulum (geliştirirken: imaj derlemeden, saniyeler içinde)
 
-1. Bu klasörü GitHub'a yükle. `.github/workflows/build.yml` imajı her push'ta ve her sabah derleyip `ghcr.io/<kullanıcı>/hopeos` olarak yayınlar. İlk derlemeden sonra GitHub → Packages → hopeos → Package settings → **Public** yap (laptop şifresiz çekebilsin).
-2. Laptopa önce normal Bazzite kur (NVIDIA ise `bazzite-nvidia`), sonra:
+1. Laptopa Bazzite'in hazır ISO'sunu kur (bazzite.gg → NVIDIA varsa NVIDIA sürümü). İndirmesi birkaç dakika.
+2. Bazzite'te terminal aç:
    ```
-   sudo bootc switch ghcr.io/<kullanıcı>/hopeos:latest
+   git clone https://github.com/myigitcelikk/hopeos.git && cd hopeos
+   sudo ./hope-kur.sh --tema
    ```
-3. Yeniden başlat. Kontrol: `systemctl status hoped`, `resolvectl status`.
+3. Kodu değiştirince: `git pull && sudo ./hope-kur.sh` (birkaç saniye).
+4. Geri almak: `sudo ./hope-kaldir.sh` (ayarları da silmek için `--hepsi`).
+
+Dosyalar Bazzite'in yazılabilir yerlerine (`/etc`, `/usr/local`) gider; Bazzite güncellemeleri bunları silmez.
+
+## İmaj (sürüm çıkarken)
+
+Her şey çalışınca HopeOS tek bir imaj olur: GitHub → Actions → hopeos-build → **Run workflow**.
+Derlenen imaj `ghcr.io/myigitcelikk/hopeos`; Packages → hopeos → Package settings → **Public** yapılınca laptopta
+`sudo bootc switch ghcr.io/myigitcelikk/hopeos:latest`. (Önce `hope-kaldir.sh` çalıştır, iki kopya olmasın.)
 
 ## Test
 
