@@ -3,7 +3,7 @@
 Hope sistemi gömülü, oyun dostu Linux dağıtımı. **Bazzite** üstüne kurulur
 (Fedora Atomic + KDE Plasma + Steam + Proton hazır gelir). Sıfırdan dağıtım
 yazmak yerine bunun üstüne kendi katmanımızı koyuyoruz: güncellemeler, sürücüler
-ve Steam/Proton Bazzite'ten gelir; Hope'a ait her şey bu repodadır.
+ve Steam/Proton Bazzite'ten gelir; Hope'a ait her şey bu repodadır. İmaj `Containerfile`'dan derlenir (yerelde: `podman build -t hopeos .`).
 
 ## İçinde ne var
 
