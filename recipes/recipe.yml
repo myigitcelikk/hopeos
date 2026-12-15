@@ -22,10 +22,11 @@ modules:
       enabled:
         - hoped.service
         - systemd-resolved.service
+        - hope-firstboot.service
 
   - type: script
     snippets:
-      - chmod 0755 /usr/lib/hope/hoped.py /usr/bin/hope-open
+      - chmod 0755 /usr/lib/hope/hoped.py /usr/bin/hope-open /usr/lib/hope/hope-firstboot.sh
       - fc-cache -f /usr/share/fonts/hope
       - gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 

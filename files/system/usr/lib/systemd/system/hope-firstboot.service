@@ -1,0 +1,13 @@
+[Unit]
+Description=HopeOS ilk açılış kurulumu (Brave)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/hope/hope-firstboot.sh
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
