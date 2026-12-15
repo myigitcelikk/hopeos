@@ -22,11 +22,12 @@ import time
 import urllib.request
 from datetime import date, datetime
 
-CONFIG_PATH = "/etc/hope/hope.json"
-STATE_DIR = "/var/lib/hope"
+# HOPE_* ortam değişkenleri sadece test içindir (root olmadan, geçici klasörde çalıştırmak için)
+CONFIG_PATH = os.environ.get("HOPE_CONFIG", "/etc/hope/hope.json")
+STATE_DIR = os.environ.get("HOPE_STATE_DIR", "/var/lib/hope")
 STATE_PATH = os.path.join(STATE_DIR, "state.json")
 QUEUE_PATH = os.path.join(STATE_DIR, "pending_sessions.jsonl")
-RUN_DIR = "/run/hope"
+RUN_DIR = os.environ.get("HOPE_RUN_DIR", "/run/hope")
 STATUS_PATH = os.path.join(RUN_DIR, "status.json")
 
 DEFAULTS = {

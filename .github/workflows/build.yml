@@ -1,13 +1,8 @@
 # HopeOS imajını GitHub sunucularında Containerfile'dan derler ve ghcr.io'ya yayınlar.
-# Her push'ta, her sabah (Bazzite güncellemelerini almak için) ve elle tetiklenince çalışır.
+# Şimdilik sadece Actions sekmesinden elle başlatılır.
 name: hopeos-build
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["**.md"]
-  schedule:
-    - cron: "0 4 * * *"   # her gün 07:00 (TR)
-  workflow_dispatch:
+  workflow_dispatch:   # şimdilik sadece elle; yerel testler geçince push/schedule açılacak
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
