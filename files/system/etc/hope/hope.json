@@ -14,5 +14,5 @@
   "ignore_steam_app_ids": ["0", "769"],
   "mylife_url": "",
   "mylife_token": "",
-  "mylife_app_url": "http://mylife.hope:8080/"
+  "mylife_app_url": "http://mylife.hope:4950/app/"
 }
