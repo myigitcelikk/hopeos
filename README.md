@@ -32,6 +32,10 @@ ve Steam/Proton Bazzite'ten gelir; Hope'a ait her şey bu repodadır. İmaj `Con
    ```
 3. Yeniden başlat. Kontrol: `systemctl status hoped`, `resolvectl status`.
 
+## Test
+
+`python tests/test_hoped.py`: Linux gerekmez, Windows'ta da ~10 sn'de çalışır. Sahte /proc, sahte bildirim ve sahte MYLife sunucusuyla oyun algılama, sınır bildirimleri, durum dosyası ve senkronu dener.
+
 ## Bilinen eksikler / sıradakiler
 
 - MYLife sunucusunda `POST /api/hope/game-sessions` uç noktası henüz yok; şimdilik oturumlar `/var/lib/hope/pending_sessions.jsonl`'da birikir.

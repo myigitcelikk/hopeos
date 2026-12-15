@@ -15,7 +15,6 @@ Windows'taki game_watch.ps1'in Linux karşılığı, ama işletim sisteminin iç
 """
 import json
 import os
-import pwd
 import subprocess
 import sys
 import time
@@ -28,6 +27,7 @@ STATE_DIR = os.environ.get("HOPE_STATE_DIR", "/var/lib/hope")
 STATE_PATH = os.path.join(STATE_DIR, "state.json")
 QUEUE_PATH = os.path.join(STATE_DIR, "pending_sessions.jsonl")
 RUN_DIR = os.environ.get("HOPE_RUN_DIR", "/run/hope")
+PROC = os.environ.get("HOPE_PROC", "/proc")
 STATUS_PATH = os.path.join(RUN_DIR, "status.json")
 
 DEFAULTS = {
@@ -91,10 +91,10 @@ def _read(path, mode="r"):
 
 def running_game(cfg):
     """Çalışan oyunun adını döndürür, yoksa None."""
-    for pid in os.listdir("/proc"):
+    for pid in os.listdir(PROC):
         if not pid.isdigit():
             continue
-        base = f"/proc/{pid}"
+        base = os.path.join(PROC, pid)
         cmd = _read(base + "/cmdline", "rb")
         if not cmd:
             continue
@@ -148,7 +148,7 @@ def notify(title, body, sticky=False):
         env = {
             "DBUS_SESSION_BUS_ADDRESS": f"unix:path=/run/user/{uid}/bus",
             "XDG_RUNTIME_DIR": f"/run/user/{uid}",
-            "HOME": pwd.getpwuid(uid).pw_dir,
+            "HOME": __import__("pwd").getpwuid(uid).pw_dir,
             "PATH": "/usr/bin:/bin",
         }
         args = [
@@ -168,7 +168,7 @@ def notify(title, body, sticky=False):
 # ---------------------------------------------------------------- MYLife senkron
 
 def queue_session(game, seconds):
-    rec = {"game": game, "seconds": round(seconds), "ended": datetime.now().isoformat(timespec="seconds")}
+    rec = {"game": game, "seconds": round(seconds), "ended": datetime.now().astimezone().isoformat(timespec="seconds")}
     with open(QUEUE_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
@@ -228,7 +228,7 @@ def main():
     st = load_state()
     current, session_start = None, None
     last = time.monotonic()
-    last_flush = 0.0
+    last_flush = 0.0  # 0 = bir sonraki turda gönder
     log("başladı")
 
     while True:
@@ -254,6 +254,7 @@ def main():
             queue_session(current, mono - session_start)
             log(f"oyun bitti: {current} ({fmt(mono - session_start)})")
             current = None
+            last_flush = 0.0  # biten oturumu hemen gönder
 
         atomic_write(STATE_PATH, st)
         atomic_write(STATUS_PATH, {
@@ -264,7 +265,7 @@ def main():
             "updated": datetime.now().isoformat(timespec="seconds"),
         })
 
-        if not current and mono - last_flush > 60:
+        if not current and (last_flush == 0.0 or mono - last_flush > 60):
             last_flush = mono
             flush_queue(cfg)
 
