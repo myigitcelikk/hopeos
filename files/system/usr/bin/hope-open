@@ -1,0 +1,5 @@
+#!/bin/sh
+# "Hope'yi aç": MYLife arayüzünü Brave'de uygulama penceresi olarak açar.
+URL=$(python3 -c 'import json;print(json.load(open("/etc/hope/hope.json")).get("mylife_app_url",""))' 2>/dev/null)
+[ -n "$URL" ] || URL="http://mylife.hope:8080/"
+exec flatpak run com.brave.Browser --app="$URL" --class=hope

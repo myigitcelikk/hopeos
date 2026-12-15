@@ -1,0 +1,10 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.hopeos.desktop",
+    "Name": "HopeOS",
+    "Description": "HopeOS masaüstü düzeni",
+    "Version": "0.1",
+    "License": "GPL-2.0+"
+  }
+}

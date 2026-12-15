@@ -1,0 +1,30 @@
+# HopeOS imajını GitHub sunucularında derler ve ghcr.io'ya yayınlar.
+# Her push'ta, her sabah (Bazzite güncellemelerini almak için) ve elle tetiklenince çalışır.
+name: hopeos-build
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  schedule:
+    - cron: "0 4 * * *"   # her gün 07:00 (TR)
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: HopeOS imajını derle
+        uses: blue-build/github-action@v1
+        with:
+          recipe: recipe.yml
+          registry_token: ${{ github.token }}
+          maximize_build_space: true
+          # İmza anahtarı eklenince: cosign_private_key: ${{ secrets.SIGNING_SECRET }}

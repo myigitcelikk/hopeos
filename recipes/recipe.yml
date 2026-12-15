@@ -1,0 +1,32 @@
+# HopeOS — BlueBuild tarifi. Bazzite (Fedora Atomic + KDE + Steam/Proton hazır) üstüne kurulur.
+# NVIDIA ekran kartı varsa base-image'i ghcr.io/ublue-os/bazzite-nvidia yap.
+name: hopeos
+description: Hope sistemi gömülü, oyun dostu Linux.
+base-image: ghcr.io/ublue-os/bazzite
+image-version: stable
+
+modules:
+  - type: files            # files/system/* → imajın köküne kopyalanır
+    files:
+      - source: system
+        destination: /
+
+  - type: default-flatpaks
+    configurations:
+      - scope: system
+        install:
+          - com.brave.Browser
+
+  - type: systemd
+    system:
+      enabled:
+        - hoped.service
+        - systemd-resolved.service
+
+  - type: script
+    snippets:
+      - chmod 0755 /usr/lib/hope/hoped.py /usr/bin/hope-open
+      - fc-cache -f /usr/share/fonts/hope
+      - gtk-update-icon-cache -f /usr/share/icons/hicolor || true
+
+  # - type: signing        # imza anahtarı (cosign) eklenince açılacak

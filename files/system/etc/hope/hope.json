@@ -1,0 +1,18 @@
+{
+  "game_limit_minutes": 180,
+  "game_reminder_minutes": 15,
+  "pre_half_minutes": 30,
+  "half_limit_bonus_points": 25,
+  "poll_seconds": 5,
+  "game_processes": [
+    "overwatch.exe", "valorant.exe", "cs2", "cs2.exe", "dota2", "eldenring.exe",
+    "r5apex.exe", "rocketleague.exe", "deadlock.exe", "project8.exe",
+    "marvel-win64-shipping.exe", "helldivers2.exe", "bg3", "bg3.exe",
+    "cyberpunk2077.exe", "witcher3.exe", "destiny2.exe", "forzahorizon5.exe",
+    "eurotrucks2", "osu!.exe", "minecraft-launcher"
+  ],
+  "ignore_steam_app_ids": ["0", "769"],
+  "mylife_url": "",
+  "mylife_token": "",
+  "mylife_app_url": "http://mylife.hope:8080/"
+}

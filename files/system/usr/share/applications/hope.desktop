@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hope
+GenericName=Hope'yi aç
+Comment=MYLife / Hope paneli
+Exec=hope-open
+Icon=hope
+StartupWMClass=hope
+Categories=Utility;

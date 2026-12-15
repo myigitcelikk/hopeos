@@ -1,0 +1,22 @@
+[Unit]
+Description=Hope — HopeOS sınır ve bildirim servisi
+After=systemd-logind.service network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/lib/hope/hoped.py
+Restart=always
+RestartSec=2
+Nice=10
+IOSchedulingClass=idle
+CPUWeight=20
+StateDirectory=hope
+RuntimeDirectory=hope
+RuntimeDirectoryMode=0755
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/var/lib/hope /run/hope
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
