@@ -22,6 +22,6 @@ var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
   "applications:com.brave.Browser.desktop",
-  "applications:steam.desktop",
+  "applications:org.kde.dolphin.desktop",
   "applications:hope.desktop"
 ]);

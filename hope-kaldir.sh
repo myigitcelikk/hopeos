@@ -1,5 +1,5 @@
 #!/bin/bash
-# hope-kur.sh'in kurduğu her şeyi kaldırır, sistemi Bazzite'in kendi hâline döndürür.
+# hope-kur.sh'in kurduğu her şeyi kaldırır, sistemi tabanın (Aurora) kendi hâline döndürür.
 #   sudo ./hope-kaldir.sh            # /etc/hope ayarları (MYLife anahtarı) korunur
 #   sudo ./hope-kaldir.sh --hepsi    # ayarlar ve /var/lib/hope verisi de silinir
 set -uo pipefail

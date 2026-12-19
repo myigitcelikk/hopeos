@@ -1,6 +1,6 @@
 #!/bin/bash
-# Hope'u ÇALIŞAN bir Bazzite'e kurar ya da günceller — imaj derlemeden, birkaç saniyede.
-# Bazzite'te /usr salt okunurdur; bu yüzden dosyalar /usr/local ve /etc altına gider.
+# Hope'u ÇALIŞAN bir HopeOS/Aurora'ya kurar ya da günceller — imaj derlemeden, birkaç saniyede.
+# Fedora Atomic'te /usr salt okunurdur; bu yüzden dosyalar /usr/local ve /etc altına gider.
 #
 #   sudo ./hope-kur.sh            # kur / güncelle
 #   sudo ./hope-kur.sh --tema     # + HopeOS masaüstü düzenini senin kullanıcına uygula

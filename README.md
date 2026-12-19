@@ -1,20 +1,35 @@
 # HopeOS
 
-Hope sistemi gömülü, oyun dostu Linux dağıtımı. **Bazzite** üstüne kurulur
-(Fedora Atomic + KDE Plasma + Steam + Proton hazır gelir). Sıfırdan dağıtım
-yazmak yerine bunun üstüne kendi katmanımızı koyuyoruz: güncellemeler, sürücüler
-ve Steam/Proton Bazzite'ten gelir; Hope'a ait her şey bu repodadır. İmaj `Containerfile`'dan derlenir (yerelde: `podman build -t hopeos .`).
+Hope sistemi gömülü Linux dağıtımı. **Aurora** (Universal Blue: Fedora Atomic + KDE Plasma) üstüne kurulur.
+Güncellemeler ve sürücüler Aurora'dan gelir; Hope'a ait her şey bu repodadır. Sistem her yerde "HopeOS"
+adıyla ve Hope logosuyla görünür, kendi kurulum ISO'su vardır ve güncellemeleri bu repodan alır.
+
+## Kurulum (laptop)
+
+1. GitHub → **Actions** → en son başarılı `hopeos-build` çalıştırması → **Artifacts** → `HopeOS-…iso` indir.
+2. ISO'yu USB'ye yaz (Fedora Media Writer ya da Rufus, "DD modu").
+3. Laptopu USB'den aç; kurulumda dil, disk ve kullanıcı seç. **Seçilen disk silinir.**
+4. Kurulumdan sonra sistem güncellemeleri `ghcr.io/myigitcelikk/hopeos:latest`'ten kendisi alır.
+
+Yeni ISO için: `git tag v0.x.y && git push origin v0.x.y` (ya da Actions'tan elle, "ISO" işaretli).
 
 ## İçinde ne var
 
 | Parça | Dosya |
 |---|---|
+| HopeOS kimliği (ad, logo, "Bu Sistem Hakkında", güncelleme adresi, varsayılan masaüstü) | `build/kimlik.sh` |
+| Kurulum ISO ayarı (etkileşimli kurulum) | `disk_config/iso.toml` |
 | Cloudflare DNS (1.1.1.1, şifreli DNS-over-TLS, modemin DNS'i yok sayılır) | `files/system/etc/systemd/resolved.conf.d/`, `etc/NetworkManager/conf.d/` |
-| Steam + Proton ("wine" dediğin şey) | Bazzite'te hazır |
 | Hope servisi `hoped` (root, kullanıcı kapatamaz, her açılışta başlar) | `files/system/usr/lib/hope/hoped.py`, `hoped.service` |
-| Hope ayarları (oyun sınırı, hatırlatma aralığı, oyun listesi, MYLife adresi) | `files/system/etc/hope/hope.json` |
+| Hope ayarları (oyun sınırı, oyun listesi, MYLife adresi) | `files/system/etc/hope/hope.json` |
 | "Hope'yi aç" uygulaması, ikon, Hope fontu, bildirim sesi | `usr/bin/hope-open`, `usr/share/...` |
 | Masaüstü düzeni (üst bar + ortalı dock) | `usr/share/plasma/look-and-feel/org.hopeos.desktop/` |
+| İlk açılışta Brave kurulumu | `usr/lib/hope/hope-firstboot.sh` |
+
+## Geliştirirken (ISO beklemeden, saniyeler içinde)
+
+Kurulu HopeOS'ta: `git clone https://github.com/myigitcelikk/hopeos.git && cd hopeos && sudo ./hope-kur.sh`,
+değişiklikten sonra `git pull && sudo ./hope-kur.sh`. Dosyalar `/etc` ve `/usr/local`'a gider.
 
 ## Oyun sınırı nasıl çalışıyor
 
@@ -22,25 +37,6 @@ ve Steam/Proton Bazzite'ten gelir; Hope'a ait her şey bu repodadır. İmaj `Con
 - Yarı sınıra 30 dk kala, yarı sınırda, sınır dolunca ve sonra 15 dakikada bir sağ üstte bildirim.
 - **Oyunu asla kapatmaz, küçültmez, odağı çalmaz.** Windows'taki gibi Hope'un oyun sırasında kapanmasına gerek yok: Linux'ta çekirdek seviyesi anti-cheat yok.
 - Durum `/run/hope/status.json`'da; biten oyun oturumları MYLife sunucusuna gönderilmek üzere kuyruğa yazılır.
-
-## Kurulum (geliştirirken: imaj derlemeden, saniyeler içinde)
-
-1. Laptopa Bazzite'in hazır ISO'sunu kur (bazzite.gg → NVIDIA varsa NVIDIA sürümü). İndirmesi birkaç dakika.
-2. Bazzite'te terminal aç:
-   ```
-   git clone https://github.com/myigitcelikk/hopeos.git && cd hopeos
-   sudo ./hope-kur.sh --tema
-   ```
-3. Kodu değiştirince: `git pull && sudo ./hope-kur.sh` (birkaç saniye).
-4. Geri almak: `sudo ./hope-kaldir.sh` (ayarları da silmek için `--hepsi`).
-
-Dosyalar Bazzite'in yazılabilir yerlerine (`/etc`, `/usr/local`) gider; Bazzite güncellemeleri bunları silmez.
-
-## İmaj (sürüm çıkarken)
-
-Her şey çalışınca HopeOS tek bir imaj olur: GitHub → Actions → hopeos-build → **Run workflow**.
-Derlenen imaj `ghcr.io/myigitcelikk/hopeos`; Packages → hopeos → Package settings → **Public** yapılınca laptopta
-`sudo bootc switch ghcr.io/myigitcelikk/hopeos:latest`. (Önce `hope-kaldir.sh` çalıştır, iki kopya olmasın.)
 
 ## Test
 
@@ -51,5 +47,4 @@ Derlenen imaj `ghcr.io/myigitcelikk/hopeos`; Packages → hopeos → Package set
 - MYLife sunucusunda `POST /api/hope/game-sessions` uç noktası henüz yok; şimdilik oturumlar `/var/lib/hope/pending_sessions.jsonl`'da birikir.
 - Masaüstündeki saat + "Günaydın, Mehmet Yiğit" + "Bugün kendin için ne yaptın?" widget'ı henüz yok (Plasma widget'ı olarak yazılacak). Mockup'ta saat 22:46 iken "Günaydın" yazıyor: widget saate göre selam vermeli.
 - Kredi/baraj kilidi, görev modu, site engeli (`process_guard`, `lock_screen`) henüz taşınmadı; şu an sadece oyun sınırı var.
-- Steam'in "Oyun Modu"nda (gamescope oturumu) KDE bildirimleri görünmez; bildirimler masaüstü modunda çalışır.
 - `dns=none` yüzünden otel/okul Wi-Fi giriş sayfaları (captive portal) açılmayabilir.

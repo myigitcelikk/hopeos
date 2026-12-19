@@ -1,39 +1,94 @@
-# HopeOS imajını GitHub sunucularında Containerfile'dan derler ve ghcr.io'ya yayınlar.
-# Şimdilik sadece Actions sekmesinden elle başlatılır.
+# HopeOS: imajı Containerfile'dan derler, ghcr.io'ya yükler ve (sürümlerde) kurulum ISO'su üretir.
+#   - "v*" etiketi yüklenince (ör. v0.1.0): imaj + ISO
+#   - Actions sekmesinden elle: imaj, istenirse ISO
+#   - Her gece: sadece imaj (Aurora güncellemelerini almak için; kurulu laptop bunları kendisi çeker)
 name: hopeos-build
 on:
-  workflow_dispatch:   # şimdilik sadece elle; yerel testler geçince push/schedule açılacak
+  workflow_dispatch:
+    inputs:
+      iso:
+        description: "Kurulum ISO'su da üretilsin mi?"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
+  schedule:
+    - cron: "30 4 * * *"   # her gece 07:30 (Türkiye)
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  BIB_IMAGE: quay.io/centos-bootc/bootc-image-builder:latest
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
 
-      - name: Disk alanı aç (Bazzite imajı büyük)
+      - name: Disk alanı aç (Aurora imajı ve ISO büyük)
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
           sudo docker system prune -af || true
-          df -h /
+          # İmaj deposu ve ISO çıktısı runner'ın büyük ikinci diskinde (/mnt) dursun
+          sudo mkdir -p /mnt/konteyner /mnt/cikti /var/lib/containers/storage
+          sudo mount --bind /mnt/konteyner /var/lib/containers/storage
+          df -h / /mnt
 
       - name: HopeOS imajını derle
         run: |
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hopeos
+          TARIH=$(date +%Y%m%d)
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
-          sudo buildah bud --layers=false \
-            -t "$IMAGE:latest" -t "$IMAGE:$(date +%Y%m%d)" \
-            -f Containerfile .
+          echo "TARIH=$TARIH" >> "$GITHUB_ENV"
+          sudo podman build --pull=newer -t "$IMAGE:latest" -t "$IMAGE:$TARIH" -f Containerfile .
+
+      - name: İmajın içini kontrol et
+        run: |
+          sudo podman run --rm "$IMAGE:latest" bash -c '
+            set -e
+            grep -E "^(NAME|PRETTY_NAME)=" /usr/lib/os-release
+            test -x /usr/lib/hope/hoped.py
+            systemctl is-enabled hoped.service hope-firstboot.service systemd-resolved.service
+            grep LookAndFeelPackage /etc/xdg/kdeglobals
+            python3 -m py_compile /usr/lib/hope/hoped.py && echo "hoped.py derleniyor"
+          '
 
       - name: ghcr.io'ya yükle
-        if: github.event_name != 'pull_request'
         run: |
-          echo "${{ github.token }}" | sudo buildah login -u "${{ github.actor }}" --password-stdin ghcr.io
-          sudo buildah push "$IMAGE:latest"
-          sudo buildah push "$IMAGE:$(date +%Y%m%d)"
+          echo "${{ github.token }}" | sudo podman login -u "${{ github.actor }}" --password-stdin ghcr.io
+          sudo podman push "$IMAGE:latest"
+          sudo podman push "$IMAGE:$TARIH"
+
+      - name: Kurulum ISO'sunu üret
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.iso
+        run: |
+          sudo podman run --rm --privileged --pull=newer \
+            --security-opt label=type:unconfined_t \
+            -v "$PWD/disk_config/iso.toml:/config.toml:ro" \
+            -v /mnt/cikti:/output \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            "$BIB_IMAGE" --type anaconda-iso --rootfs btrfs --use-librepo=True "$IMAGE:latest"
+          sudo find /mnt/cikti -name '*.iso' -exec ls -lh {} \;
+          AD="HopeOS-${GITHUB_REF_NAME//\//-}-$TARIH.iso"
+          sudo mv "$(sudo find /mnt/cikti -name '*.iso' | head -1)" "/mnt/cikti/$AD"
+          sudo chown "$(id -u):$(id -g)" "/mnt/cikti/$AD"
+          (cd /mnt/cikti && sha256sum "$AD" > "$AD.sha256")
+          echo "ISO_AD=$AD" >> "$GITHUB_ENV"
+
+      - name: ISO'yu indirilebilir yap (Actions → bu çalıştırma → Artifacts)
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.iso
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ISO_AD }}
+          path: |
+            /mnt/cikti/${{ env.ISO_AD }}
+            /mnt/cikti/${{ env.ISO_AD }}.sha256
+          compression-level: 0
+          retention-days: 90
