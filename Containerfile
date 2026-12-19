@@ -1,7 +1,8 @@
 # HopeOS — Aurora (Universal Blue, Fedora Atomic + KDE Plasma) üstüne Hope katmanı.
 # Yerelde: podman build -t hopeos .
-# NVIDIA'lı makine için: --build-arg BASE=ghcr.io/ublue-os/aurora-nvidia-open:stable
-ARG BASE=ghcr.io/ublue-os/aurora:stable
+# NVIDIA kartsız makine için: --build-arg BASE=ghcr.io/ublue-os/aurora:stable
+# Hedef bilgisayarda NVIDIA RTX 4060 var: NVIDIA sürücülü (açık çekirdek modülü) Aurora
+ARG BASE=ghcr.io/ublue-os/aurora-nvidia-open:stable
 FROM ${BASE}
 
 COPY files/system/ /
