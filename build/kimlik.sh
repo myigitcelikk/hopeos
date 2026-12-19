@@ -3,14 +3,21 @@
 set -euo pipefail
 REF="ghcr.io/myigitcelikk/hopeos"
 
-# /usr/lib/os-release: ad ve logo değişir; ID=fedora ve sürüm numaraları kalır (paket araçları onlara bakar)
+# /usr/lib/os-release: ad ve logo HopeOS; ID=fedora (ISO aracı ve paket araçları ona bakar), sürüm numaraları kalır
 python3 - "$REF" <<'PY'
 import re, sys
 ref = sys.argv[1]
 yol = "/usr/lib/os-release"
 satirlar = open(yol, encoding="utf-8").read().splitlines()
 surum = next((s.split("=", 1)[1].strip('"') for s in satirlar if s.startswith("VERSION_ID=")), "")
+eski_id = next((s.split("=", 1)[1].strip('"') for s in satirlar if s.startswith("ID=")), "fedora")
+benzer = next((s.split("=", 1)[1].strip('"') for s in satirlar if s.startswith("ID_LIKE=")), "").split()
+benzer = [x for x in [eski_id] + benzer if x != "fedora"] + ["fedora"]
 yeni = {
+    # Kurulum ISO'sunu üreten araç yalnızca bildiği dağıtımları tanır ("aurora-45" değil "fedora-45");
+    # ekranda görünen ad yine HopeOS (NAME/PRETTY_NAME)
+    "ID": "fedora",
+    "ID_LIKE": " ".join(dict.fromkeys(benzer)),
     "NAME": "HopeOS",
     "PRETTY_NAME": f"HopeOS {surum}".strip(),
     "LOGO": "hope",
