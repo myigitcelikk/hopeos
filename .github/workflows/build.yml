@@ -47,7 +47,12 @@ jobs:
           TARIH=$(date +%Y%m%d)
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
           echo "TARIH=$TARIH" >> "$GITHUB_ENV"
-          sudo podman build --pull=newer -t "$IMAGE:latest" -t "$IMAGE:$TARIH" -f Containerfile .
+          set -o pipefail
+          # Hata olursa son satırlar "hata notu" olarak görünsün (kayıtlar giriş istiyor, notlar istemiyor)
+          if ! sudo podman build --pull=newer -t "$IMAGE:latest" -t "$IMAGE:$TARIH" -f Containerfile . 2>&1 | tee /tmp/derleme.log; then
+            echo "::error title=derleme::$(tail -n 60 /tmp/derleme.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
 
       - name: İmajın içini kontrol et
         run: |
@@ -55,7 +60,8 @@ jobs:
             set -e
             grep -E "^(NAME|PRETTY_NAME)=" /usr/lib/os-release
             test -x /usr/lib/hope/hoped.py
-            systemctl is-enabled hoped.service hope-firstboot.service systemd-resolved.service
+            systemctl is-enabled hoped.service hope-app.service hope-firstboot.service systemd-resolved.service
+            test -f /usr/share/hope/app/index.html
             grep LookAndFeelPackage /etc/xdg/kdeglobals
             python3 -m py_compile /usr/lib/hope/hoped.py && echo "hoped.py derleniyor"
           '
@@ -69,12 +75,14 @@ jobs:
       - name: Kurulum ISO'sunu üret
         if: startsWith(github.ref, 'refs/tags/v') || inputs.iso
         run: |
+          set -o pipefail
           sudo podman run --rm --privileged --pull=newer \
             --security-opt label=type:unconfined_t \
             -v "$PWD/disk_config/iso.toml:/config.toml:ro" \
             -v /mnt/cikti:/output \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
-            "$BIB_IMAGE" --type anaconda-iso --rootfs btrfs --use-librepo=True "$IMAGE:latest"
+            "$BIB_IMAGE" --type anaconda-iso --rootfs btrfs --use-librepo=True "$IMAGE:latest" 2>&1 | tee /tmp/iso.log \
+            || { echo "::error title=iso::$(tail -n 60 /tmp/iso.log | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
           sudo find /mnt/cikti -name '*.iso' -exec ls -lh {} \;
           AD="HopeOS-${GITHUB_REF_NAME//\//-}-$TARIH.iso"
           sudo mv "$(sudo find /mnt/cikti -name '*.iso' | head -1)" "/mnt/cikti/$AD"

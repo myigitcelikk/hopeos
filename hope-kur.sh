@@ -24,10 +24,15 @@ echo "▸ Hope servisi"
 kopyala usr/lib/hope/hoped.py          /usr/local/lib/hope/hoped.py 0755
 kopyala usr/lib/hope/hope-firstboot.sh /usr/local/lib/hope/hope-firstboot.sh 0755
 kopyala usr/bin/hope-open              /usr/local/bin/hope-open 0755
-for svc in hoped hope-firstboot; do
+for svc in hoped hope-firstboot hope-app; do
   install -d "$R/etc/systemd/system"
-  sed 's|/usr/lib/hope/|/usr/local/lib/hope/|g' "$SRC/usr/lib/systemd/system/$svc.service" > "$R/etc/systemd/system/$svc.service"
+  sed -e 's|/usr/lib/hope/|/usr/local/lib/hope/|g' -e 's|/usr/share/hope/|/usr/local/share/hope/|g' "$SRC/usr/lib/systemd/system/$svc.service" > "$R/etc/systemd/system/$svc.service"
 done
+
+echo "▸ Hope uygulaması (gömülü)"
+rm -rf "$R/usr/local/share/hope/app"
+install -d "$R/usr/local/share/hope"
+cp -r "$SRC/usr/share/hope/app" "$R/usr/local/share/hope/app"
 
 echo "▸ Ayarlar"
 if [ -e "$R/etc/hope/hope.json" ]; then
@@ -61,6 +66,8 @@ systemctl enable hope-firstboot.service >/dev/null
 systemctl start --no-block hope-firstboot.service
 systemctl enable hoped.service >/dev/null
 systemctl restart hoped.service
+systemctl enable hope-app.service >/dev/null
+systemctl restart hope-app.service
 
 if [ "$TEMA" = 1 ] && [ -n "${SUDO_USER:-}" ]; then
   echo "▸ Masaüstü düzeni ($SUDO_USER)"
@@ -71,6 +78,7 @@ fi
 
 sleep 2
 echo
+systemctl is-active --quiet hope-app && echo "✓ Hope uygulaması: http://127.0.0.1:4960/" || echo "✗ hope-app çalışmıyor: journalctl -u hope-app"
 systemctl is-active --quiet hoped && echo "✓ hoped çalışıyor" || { echo "✗ hoped çalışmıyor:"; journalctl -u hoped -n 20 --no-pager; exit 1; }
 resolvectl status | grep -q "cloudflare-dns.com" && echo "✓ DNS: Cloudflare (şifreli)" || echo "✗ DNS ayarı görünmüyor: resolvectl status"
 echo "Durum: cat /run/hope/status.json   Kayıt: journalctl -fu hoped"

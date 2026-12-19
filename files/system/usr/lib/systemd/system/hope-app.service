@@ -1,0 +1,17 @@
+[Unit]
+Description=Hope uygulaması (sisteme gömülü, yalnızca bu bilgisayardan erişilir)
+After=network.target
+
+[Service]
+# Hope web uygulaması salt okunur bir klasörden, yalnızca 127.0.0.1'e sunulur. Verisi tarayıcının kendi deposunda.
+ExecStart=/usr/bin/python3 -m http.server 4960 --bind 127.0.0.1 --directory /usr/share/hope/app
+DynamicUser=yes
+Restart=always
+RestartSec=2
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
