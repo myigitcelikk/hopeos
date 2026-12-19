@@ -86,8 +86,9 @@ jobs:
           sudo find /mnt/cikti -name '*.iso' -exec ls -lh {} \;
           AD="HopeOS-${GITHUB_REF_NAME//\//-}-$TARIH.iso"
           sudo mv "$(sudo find /mnt/cikti -name '*.iso' | head -1)" "/mnt/cikti/$AD"
-          sudo chown "$(id -u):$(id -g)" "/mnt/cikti/$AD"
+          sudo chown -R "$(id -u):$(id -g)" /mnt/cikti   # klasör root'un; doğrulama dosyası yazılabilsin
           (cd /mnt/cikti && sha256sum "$AD" > "$AD.sha256")
+          ls -lh /mnt/cikti
           echo "ISO_AD=$AD" >> "$GITHUB_ENV"
 
       - name: ISO'yu indirilebilir yap (Actions → bu çalıştırma → Artifacts)
